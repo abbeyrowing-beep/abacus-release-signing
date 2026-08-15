@@ -97,11 +97,11 @@
   <div class="card">
     <h2>Production Details</h2>
     <div class="field"><label for="f_company">Production / Company</label>
-      <input id="f_company" type="text" placeholder="e.g. Abacus Brands"></div>
+      <input id="f_company" type="text" placeholder="e.g. Abacus Brands" value="Abacus Brands"></div>
     <div class="field"><label for="f_project">Project / Event</label>
-      <input id="f_project" type="text" placeholder="e.g. Summer Shoot Day"></div>
+      <input id="f_project" type="text" placeholder="e.g. Shooting" value="Shooting"></div>
     <div class="field"><label for="f_location">Location</label>
-      <input id="f_location" type="text" placeholder="Studio address or name"></div>
+      <input id="f_location" type="text" placeholder="Studio address or name" value="Vancouver"></div>
   </div>
 
   <div class="card">
@@ -117,8 +117,8 @@
     <div class="row2">
       <div class="field"><label for="f_email">Email</label>
         <input id="f_email" type="email" autocomplete="email"></div>
-      <div class="field"><label for="f_phone">Phone</label>
-        <input id="f_phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="f_phone">Phone *</label>
+        <input id="f_phone" type="tel" autocomplete="tel" required></div>
     </div>
   </div>
 
@@ -315,6 +315,7 @@ if(!dateInput.value){
 /* ---------- persistence ---------- */
 const STORAGE_KEY = 'abacus_release_form_v1';
 const TEXT_FIELD_IDS = ['f_company','f_project','f_location','f_name','f_date','f_initials','f_email','f_phone'];
+const DEFAULTS = { f_company:'Abacus Brands', f_project:'Shooting', f_location:'Vancouver' };
 
 function saveForm(){
   const data = {};
@@ -336,11 +337,12 @@ TEXT_FIELD_IDS.forEach(id=>{
 
 document.getElementById('clearFormBtn').addEventListener('click', ()=>{
   if(!confirm('Clear all entered information, checkboxes, and the signature?')) return;
-  TEXT_FIELD_IDS.forEach(id=>{ document.getElementById(id).value=''; });
+  TEXT_FIELD_IDS.forEach(id=>{ document.getElementById(id).value = DEFAULTS[id] || ''; });
   dateInput.value = new Date().toISOString().slice(0,10);
   document.querySelectorAll('.req-check').forEach(c=>c.checked=false);
   clearSignature();
   try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  saveForm();
   updateGateState();
 });
 
@@ -424,6 +426,7 @@ function missingItems(){
   if(!document.getElementById('f_name').value.trim()) missing.push('full legal name');
   if(!document.getElementById('f_initials').value.trim()) missing.push('initials');
   if(!document.getElementById('f_date').value) missing.push('date');
+  if(!document.getElementById('f_phone').value.trim()) missing.push('phone number');
   const uncheckedCount = document.querySelectorAll('.req-check:not(:checked)').length;
   if(uncheckedCount>0) missing.push(uncheckedCount+' unchecked box'+(uncheckedCount>1?'es':''));
   if(!hasSignature) missing.push('signature');
